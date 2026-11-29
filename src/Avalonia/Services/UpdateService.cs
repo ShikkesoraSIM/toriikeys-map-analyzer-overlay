@@ -86,6 +86,13 @@ public sealed class UpdateService : IDisposable
                 result.LatestLauncherVersion = latestLauncherVersion.ToString();
                 result.LauncherUpdateAvailable = latestLauncherVersion > launcherVersion;
             }
+            catch (HttpRequestException exception) when (exception.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                // GitHub excludes previews from /releases/latest. A preview-only
+                // fork has no stable launcher update, not a broken installation.
+                AppLogger.Info("Checking launcher release", "No stable launcher release is available; keeping the installed version.");
+                result.LatestLauncherVersion = result.InstalledLauncherVersion;
+            }
             catch (Exception exception) when (IsRecoverableNetworkError(exception))
             {
                 AppLogger.Warning("Checking launcher release", "The launcher release check failed.", exception);

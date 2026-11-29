@@ -27,6 +27,11 @@ The setting defaults to off and takes effect without restarting. The bridge is
 Windows-only. The existing tosu/ManiaMapAnalyser host is still required, but its
 upstream memory offsets are not used for Torii data.
 
+Version 2.5.3 checks the analyzer page independently of tosu's memory API, so a
+ready host does not require an upstream game to be attached. A fork containing
+only GitHub previews has no latest stable release; that is not an installation
+failure. Missing analysis metrics can still produce partial results.
+
 ## Actual Data Path
 
 The launcher consumes tosu HTTP snapshots and beatmap files. It does not itself

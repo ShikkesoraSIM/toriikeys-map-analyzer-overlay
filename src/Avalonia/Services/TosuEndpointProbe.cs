@@ -24,6 +24,21 @@ internal static class TosuEndpointProbe
 
         try
         {
+            // The page host can be ready even when no upstream game is attached.
+            // Torii snapshots come from the pipe, independently of tosu's memory API.
+            using var analyzerResponse = await httpClient.GetAsync(
+                new Uri(baseUri, "ManiaMapAnalyser/"),
+                cancellationToken).ConfigureAwait(false);
+            if (analyzerResponse.IsSuccessStatusCode)
+            {
+                string page = await analyzerResponse.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                if (page.Contains("main-card", StringComparison.Ordinal) &&
+                    page.Contains("mode-tag-group", StringComparison.Ordinal))
+                {
+                    return TosuEndpointCompatibility.ApplicationCompatible;
+                }
+            }
+
             using var response = await httpClient.GetAsync(
                 new Uri(baseUri, "json/v2?overlay_probe=1"),
                 cancellationToken).ConfigureAwait(false);
@@ -50,9 +65,6 @@ internal static class TosuEndpointProbe
                 return TosuEndpointCompatibility.Unavailable;
             }
 
-            using var analyzerResponse = await httpClient.GetAsync(
-                new Uri(baseUri, "ManiaMapAnalyser/"),
-                cancellationToken).ConfigureAwait(false);
             return analyzerResponse.IsSuccessStatusCode
                 ? TosuEndpointCompatibility.ApplicationCompatible
                 : TosuEndpointCompatibility.ApiOnly;
