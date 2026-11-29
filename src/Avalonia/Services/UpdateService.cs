@@ -22,7 +22,7 @@ namespace ManiaMapAnalyzerOverlay.Avalonia.Services;
 /// </summary>
 public sealed class UpdateService : IDisposable
 {
-    private const string LauncherRepository = "rol1t/mania-map-analyzer-overlay";
+    private const string LauncherRepository = "ShikkesoraSIM/toriikeys-map-analyzer-overlay";
     private const string TosuRepository = "tosuapp/tosu";
     private const string AddonRepository = "LeoBlackMT/osumania_map_analyser";
     private static string ProductVersion =>

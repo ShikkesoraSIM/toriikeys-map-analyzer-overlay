@@ -16,6 +16,7 @@ public sealed class TosuRealtimeTelemetrySource : IRealtimeTelemetrySource
     private readonly Func<CancellationToken, Task<JsonElement?>> _readPayload;
     private readonly TosuRealtimeCollector _collector;
     private readonly string _source;
+    private string? _identity;
 
     public TosuRealtimeTelemetrySource(
         Func<CancellationToken, Task<JsonElement?>> readPayload,
@@ -36,9 +37,22 @@ public sealed class TosuRealtimeTelemetrySource : IRealtimeTelemetrySource
     public async Task<RealtimeTelemetryUpdate?> ReadAsync(CancellationToken cancellationToken = default)
     {
         JsonElement? payload = await _readPayload(cancellationToken).ConfigureAwait(false);
-        return payload is JsonElement value
-            ? _collector.Process(value, _source)
-            : null;
+        if (payload is not JsonElement value)
+        {
+            return null;
+        }
+
+        string identity = value.ValueKind == JsonValueKind.Object && value.TryGetProperty("toriiProcessId", out JsonElement pid) &&
+            pid.ValueKind == JsonValueKind.Number && pid.TryGetInt32(out int processId)
+            ? $"torii-local:{processId}"
+            : _source;
+        if (_identity != identity)
+        {
+            _collector.Reset();
+            _identity = identity;
+        }
+
+        return _collector.Process(value, identity);
     }
 
     public void Reset() => _collector.Reset();

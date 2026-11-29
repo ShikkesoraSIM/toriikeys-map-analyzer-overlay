@@ -7,6 +7,7 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using ManiaMapAnalyzerOverlay.Avalonia.Infrastructure.Torii;
 using ManiaMapAnalyzerOverlay.Avalonia.Services;
 using ManiaMapAnalyzerOverlay.Core.Analysis;
 
@@ -99,6 +100,11 @@ public sealed class TosuBeatmapSource : ITosuBeatmapSource
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 throw;
+            }
+            catch (ToriiOverlayUnavailableException exception)
+            {
+                // The native source reports one actionable status, without a repeated error dialog.
+                throw new TosuBeatmapSourceException(exception.Message, exception, TosuBeatmapSourceFailureKind.TransportUnavailable);
             }
             catch (TosuBeatmapSourceException exception) when (IsOsuNotRunningException(exception))
             {
@@ -297,6 +303,10 @@ public sealed class TosuBeatmapSource : ITosuBeatmapSource
             response = await _httpClient.GetAsync(new Uri(_baseUri, route), cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (ToriiOverlayUnavailableException)
         {
             throw;
         }

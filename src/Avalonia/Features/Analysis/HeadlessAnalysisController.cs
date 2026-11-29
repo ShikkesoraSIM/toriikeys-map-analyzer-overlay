@@ -909,6 +909,18 @@ public sealed class HeadlessAnalysisController : IAsyncDisposable
             }
             catch (TosuBeatmapSourceException exception)
             {
+                if (exception.InnerException is ManiaMapAnalyzerOverlay.Avalonia.Infrastructure.Torii.ToriiOverlayUnavailableException)
+                {
+                    lock (_sync)
+                    {
+                        _lastAnalysisKey = null;
+                        _candidateAnalysisKey = null;
+                        _candidateAnalysisObservations = 0;
+                    }
+
+                    return;
+                }
+
                 if (IsOsuNotRunningBeatmapException(exception))
                 {
                     var now = DateTime.UtcNow;

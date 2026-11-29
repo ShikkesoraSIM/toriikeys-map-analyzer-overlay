@@ -470,6 +470,21 @@ public partial class MainWindow : Window
         TosuRealtimePayloadResult result = await model.Tosu
             .GetGameplayPayloadResultAsync(cancellationToken)
             .ConfigureAwait(false);
+        bool toriiUnavailable = !result.IsSuccess && result.Detail?.StartsWith("Torii", StringComparison.Ordinal) == true;
+        if (toriiUnavailable || _toriiSourceUnavailable)
+        {
+            bool wasUnavailable = _toriiSourceUnavailable;
+            _toriiSourceUnavailable = toriiUnavailable || !result.IsSuccess;
+            if (wasUnavailable != _toriiSourceUnavailable)
+            {
+                bool unavailable = _toriiSourceUnavailable;
+                PostShadowRuntimeEvent(sequence => new TosuConnectionChanged(sequence,
+                    unavailable ? TosuConnectionState.Unavailable : TosuConnectionState.Running,
+                    model.Tosu.TransportGeneration));
+                Dispatcher.UIThread.Post(() => model.SetStatus(
+                    L(unavailable ? "status.torii_overlay_unavailable" : "status.torii_overlay_connected"), !unavailable));
+            }
+        }
         if (!result.IsSuccess)
         {
             string status = result.StatusCode is { } code
@@ -480,6 +495,8 @@ public partial class MainWindow : Window
 
         return result.Payload;
     }
+
+    private bool _toriiSourceUnavailable;
 
     private async Task InitializeAsync()
     {
@@ -541,7 +558,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+            var httpClient = new HttpClient(new ManiaMapAnalyzerOverlay.Avalonia.Infrastructure.Torii.ToriiOverlayHttpHandler()) { Timeout = TimeSpan.FromSeconds(3) };
             var beatmapSource = new TosuBeatmapSource(httpClient, _tosuBaseUri);
             _headlessBrowser ??= CreateHeadlessBrowser();
             var scriptHostFactory = () => new WebViewAnalyzerScriptHost(() =>

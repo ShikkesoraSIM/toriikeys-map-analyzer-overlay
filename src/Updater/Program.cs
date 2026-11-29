@@ -10,7 +10,7 @@ namespace ManiaMapAnalyzerOverlay.Updater;
 
 internal static class Program
 {
-    private const string Repository = "rol1t/mania-map-analyzer-overlay";
+    private const string Repository = "ShikkesoraSIM/toriikeys-map-analyzer-overlay";
     private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
     private static string ProductVersion =>
         typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion

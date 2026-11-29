@@ -1,8 +1,29 @@
 # Mania Map Analyzer Overlay
 
+## Torii fork compatibility status
+
+This fork checks launcher updates in `ShikkesoraSIM/toriikeys-map-analyzer-overlay`,
+not in the original launcher's repository. Original upstream credits and licenses
+are unchanged.
+
+On Windows, overlay window detection recognizes `Torii`, `osu-torii`, `osu!`, and
+`osulazer`. Torii and Nova use the same executable name; recognition does not
+depend on their release number or installation path.
+
+Modified Windows Torii and Nova clients can provide map and gameplay data through
+an opt-in local bridge. Enable **Allow local analysis overlays (Windows)** in
+the client's integration settings. Clients without that setting do not provide
+the bridge and are not supported by process detection alone. Torii integration
+is a preview pending manual in-game acceptance on both streams.
+Torii data does not use upstream memory offsets or depend on its audio backend.
+
+The launcher still needs its managed tosu/ManiaMapAnalyser components for its
+existing page host. See [Torii integration](docs/TORII_INTEGRATION.md) for setup,
+privacy, limitations, and the manual acceptance checklist.
+
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows)
 ![Avalonia](https://img.shields.io/badge/UI-Avalonia-8b5cf6)
-![Version](https://img.shields.io/github/v/release/rol1t/mania-map-analyzer-overlay?label=version&color=ff4f9b)
+![Version](https://img.shields.io/github/v/release/ShikkesoraSIM/toriikeys-map-analyzer-overlay?include_prereleases&label=version&color=ff4f9b)
 ![License](https://img.shields.io/badge/license-MIT-4cbe89)
 
 **Mania Map Analyzer Overlay** is a lightweight Avalonia desktop launcher for osu!mania. It starts and supervises [tosu](https://github.com/tosuapp/tosu), displays live beatmap analysis, and provides a customizable overlay without requiring the user to start a console script.
@@ -21,7 +42,7 @@
 
 ## Installation and first launch
 
-Download the application package for your platform from [GitHub Releases](https://github.com/rol1t/mania-map-analyzer-overlay/releases). Each archive contains one self-contained launcher executable; runtime libraries and shipped resources are embedded in it.
+Download this Torii fork from [GitHub Releases](https://github.com/ShikkesoraSIM/toriikeys-map-analyzer-overlay/releases). The original project is [rol1t/mania-map-analyzer-overlay](https://github.com/rol1t/mania-map-analyzer-overlay). Each archive contains one self-contained launcher executable; runtime libraries and shipped resources are embedded in it. Torii integration is currently Windows-only; read the release notes for available packages and testing status.
 
 Windows:
 

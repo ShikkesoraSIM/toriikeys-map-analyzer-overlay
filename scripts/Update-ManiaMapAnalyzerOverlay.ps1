@@ -146,7 +146,7 @@ function Copy-LauncherFiles([string]$PayloadRoot, [string]$TargetRoot) {
 }
 
 function Install-LatestLauncherRelease([string]$TargetRoot, [int]$ProcessId) {
-    $release = Get-LatestRelease 'rol1t/mania-map-analyzer-overlay'
+    $release = Get-LatestRelease 'ShikkesoraSIM/toriikeys-map-analyzer-overlay'
     $asset = Get-ReleaseAsset $release '^Mania-Map-Analyzer-Overlay-Installer-.*\.zip$'
     $temporaryRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('ManiaMapAnalyzerOverlaySelfUpdate-' + [guid]::NewGuid().ToString('N'))
     $archivePath = Join-Path $temporaryRoot 'release.zip'
@@ -573,7 +573,7 @@ try {
     $result.InstalledAddon = [string](Get-PropertyValue $state 'AddonVersion' '')
     $result.LazerVersion = Get-LazerVersion
     $installedLauncherVersion = Get-InstalledLauncherVersion $InstallPath
-    $launcherRelease = Get-LatestRelease 'rol1t/mania-map-analyzer-overlay'
+    $launcherRelease = Get-LatestRelease 'ShikkesoraSIM/toriikeys-map-analyzer-overlay'
     $latestLauncherVersion = ConvertTo-Version ([string]$launcherRelease.tag_name)
     $result.InstalledLauncherVersion = $installedLauncherVersion.ToString()
     $result.LatestLauncherVersion = $latestLauncherVersion.ToString()

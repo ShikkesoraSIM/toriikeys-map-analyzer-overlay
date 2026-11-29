@@ -646,7 +646,7 @@ public sealed class WindowsOverlayController : IDisposable
     {
         try
         {
-            var processes = Process.GetProcessesByName("osu!");
+            var processes = GameProcessNames.GetProcesses();
             try
             {
                 return processes.Length > 0;
@@ -712,7 +712,7 @@ public sealed class WindowsOverlayController : IDisposable
     }
 
     private static bool IsOsuProcessName(string? processName) =>
-        string.Equals(processName, "osu!", StringComparison.OrdinalIgnoreCase);
+        GameProcessNames.IsSupported(processName);
 
     private void SetInteractive(bool enabled)
     {
@@ -737,7 +737,7 @@ public sealed class WindowsOverlayController : IDisposable
 
     private static OsuWindowState GetOsuWindowState()
     {
-        var processes = Process.GetProcessesByName("osu!");
+        var processes = GameProcessNames.GetProcesses();
         var minimized = false;
         try
         {
@@ -783,7 +783,7 @@ public sealed class WindowsOverlayController : IDisposable
 
     private static void ReturnFocusToOsu()
     {
-        var processes = Process.GetProcessesByName("osu!");
+        var processes = GameProcessNames.GetProcesses();
         try
         {
             var process = processes.FirstOrDefault(p => p.MainWindowHandle != IntPtr.Zero);

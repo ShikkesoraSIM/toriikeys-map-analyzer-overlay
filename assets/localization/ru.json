@@ -2,6 +2,8 @@
   "app.brand": "MANIA MAP ANALYSER",
   "window.title": "Mania Map Analyzer Overlay — анализ карты",
   "status.tosu_running": "tosu работает",
+  "status.torii_overlay_unavailable": "Данные Torii недоступны. Включите 'Allow local analysis overlays (Windows)' в поддерживаемом клиенте. Если открыто несколько клиентов, переключитесь на окно игры.",
+  "status.torii_overlay_connected": "Подключено к локальным данным Torii",
   "status.tosu_not_running": "tosu не запущен",
   "status.tosu_starting": "Запуск tosu…",
   "status.tosu_restarting": "Перезапуск tosu…",

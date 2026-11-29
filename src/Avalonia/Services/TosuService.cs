@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using ManiaMapAnalyzerOverlay.Application;
+using ManiaMapAnalyzerOverlay.Avalonia.Infrastructure.Torii;
 using ManiaMapAnalyzerOverlay.Avalonia.Platform;
 
 namespace ManiaMapAnalyzerOverlay.Avalonia.Services;
@@ -48,12 +49,14 @@ public sealed class TosuService : IDisposable, ITosuRealtimeLifecycle
 {
     private static readonly Uri _serverUri = TosuEndpointProbe.DefaultBaseUri;
     private readonly HttpClient _httpClient;
+    private readonly HttpClient? _gameplayHttpClient;
     private readonly Func<string?> _findExecutable;
     private readonly Func<ProcessStartInfo, Process?> _startProcess;
     private Process? _process;
     private WindowsProcessJob? _processJob;
     private long _transportGeneration;
     private bool _disposed;
+    private DateTimeOffset _lastToriiWarning = DateTimeOffset.MinValue;
 
     public event EventHandler<TosuStateChangedEventArgs>? StateChanged;
 
@@ -63,6 +66,7 @@ public sealed class TosuService : IDisposable, ITosuRealtimeLifecycle
             null,
             startInfo => Process.Start(startInfo))
     {
+        _gameplayHttpClient = new HttpClient(new ToriiOverlayHttpHandler()) { Timeout = TimeSpan.FromSeconds(3) };
     }
 
     internal TosuService(
@@ -109,7 +113,7 @@ public sealed class TosuService : IDisposable, ITosuRealtimeLifecycle
 
         try
         {
-            using var response = await _httpClient.GetAsync(
+            using var response = await (_gameplayHttpClient ?? _httpClient).GetAsync(
                 new Uri(_serverUri, "json/v2?overlay_realtime=" + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()),
                 cancellationToken);
             if (!response.IsSuccessStatusCode)
@@ -154,6 +158,18 @@ public sealed class TosuService : IDisposable, ITosuRealtimeLifecycle
             AppLogger.Warning("Reading tosu realtime payload", "Tosu returned malformed realtime JSON.", exception);
             return TosuRealtimePayloadResult.Failure(
                 TosuRealtimePayloadFailureKind.MalformedPayload,
+                detail: exception.Message);
+        }
+        catch (ToriiOverlayUnavailableException exception)
+        {
+            if (DateTimeOffset.UtcNow - _lastToriiWarning >= TimeSpan.FromSeconds(30))
+            {
+                _lastToriiWarning = DateTimeOffset.UtcNow;
+                AppLogger.Warning("Torii local overlay", exception.Message);
+            }
+
+            return TosuRealtimePayloadResult.Failure(
+                TosuRealtimePayloadFailureKind.TransportUnavailable,
                 detail: exception.Message);
         }
         catch (HttpRequestException exception)
@@ -412,6 +428,7 @@ public sealed class TosuService : IDisposable, ITosuRealtimeLifecycle
 
         _disposed = true;
         Stop();
+        _gameplayHttpClient?.Dispose();
         _httpClient.Dispose();
     }
 }
